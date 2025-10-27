@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Football ID Card — Template</title>
+  <style>
+    :root{
+      --card-w:350px;
+      --card-h:220px;
+      --accent:#0b6b3a;
+      --muted:#555;
+      --paper:#fff;
+      --shadow: 0 6px 18px rgba(2,20,14,0.12);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    body{display:flex;gap:28px;align-items:flex-start;justify-content:center;padding:28px;background:#f3f6f4;color:#111}
+
+    /* Controls column */
+    .controls{width:340px}
+    .controls h2{margin:0 0 10px;font-size:18px}
+    .field{display:flex;flex-direction:column;margin-bottom:10px}
+    .field label{font-size:13px;color:var(--muted);margin-bottom:6px}
+    .field input[type=text],.field input[type=date],.field textarea,.field select{padding:8px;border:1px solid #d6dad8;border-radius:6px;font-size:14px}
+    .field input[type=file]{font-size:13px}
+    .inline{display:flex;gap:8px}
+
+    button{background:var(--accent);color:white;border:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+    button.secondary{background:#2b2b2b}
+
+    /* The ID card preview */
+    .card-wrap{width:var(--card-w)}
+    .id-card{
+      width:var(--card-w);
+      height:var(--card-h);
+      background:linear-gradient(180deg,#ffffff 0%, #f7faf7 100%);
+      border-radius:14px;padding:12px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,0.06);display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;
+    }
+
+    .club-badge{height:64px;width:64px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px}
+
+    .photo{
+      width:92px;height:110px;border-radius:8px;background:#e6e9e6;overflow:hidden;border:2px solid #fff;display:flex;align-items:center;justify-content:center
+    }
+    .photo img{width:100%;height:100%;object-fit:cover;display:block}
+
+    .meta{display:flex;flex-direction:column;gap:4px}
+    .name{font-size:16px;font-weight:700}
+    .small{font-size:12px;color:var(--muted)}
+
+    .row{display:flex;align-items:center;justify-content:space-between}
+    .sig{height:38px;width:120px;background:#fff;border-radius:6px;border:1px dashed #cfd6d1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .sig img{height:100%;object-fit:contain}
+
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid #e6ebe8}
+    .authority{font-size:11px}
+    .notice{font-size:11px;color:#8b1d1d;font-weight:600}
+
+    /* Responsive */
+    @media (max-width:900px){body{flex-direction:column;align-items:center}.controls{width:95%}.card-wrap{width:360px}}
+
+    /* Print styling: print only the id-card box */
+    @media print{
+      body *{visibility:hidden}
+      .id-card, .id-card *{visibility:visible}
+      .id-card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:none;border:none}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <h2>Football ID Card — Data</h2>
+
+    <div class="field">
+      <label>Player full name</label>
+      <input id="playerName" type="text" value="John Doe">
+    </div>
+
+    <div class="inline">
+      <div style="flex:1" class="field">
+        <label>ID number</label>
+        <input id="idNo" type="text" value="FTB-001234">
+      </div>
+      <div style="width:120px" class="field">
+        <label>Position</label>
+        <input id="position" type="text" value="Defender">
+      </div>
+    </div>
+
+    <div class="inline">
+      <div style="flex:1" class="field">
+        <label>Club / Team</label>
+        <input id="club" type="text" value="Greenfield FC">
+      </div>
+      <div style="width:140px" class="field">
+        <label>DOB</label>
+        <input id="dob" type="date" value="2003-08-15">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Address</label>
+      <textarea id="address" rows="2">12 Stadium Road, City's Name</textarea>
+    </div>
+
+    <div class="field">
+      <label>Authority / Issued by</label>
+      <input id="authority" type="text" value="Greenfield Football Association">
+    </div>
+
+    <div class="inline">
+      <div class="field" style="flex:1">
+        <label>Player Photo (jpg/png)</label>
+        <input id="photoFile" type="file" accept="image/*">
+      </div>
+      <div class="field" style="width:160px">
+        <label>Signature (image)</label>
+        <input id="sigFile" type="file" accept="image/*">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Notification / Notes</label>
+      <textarea id="noticeText" rows="2">This card is property of the Association. Report loss immediately.</textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button id="updateBtn">Update Preview</button>
+      <button class="secondary" id="printBtn">Print Card</button>
+    </div>
+
+    <p style="font-size:12px;color:var(--muted);margin-top:12px">Tip: After updating the preview, click Print to save as PDF or print. You can also right-click the image and save it if you export from a screenshot.</p>
+  </div>
+
+  <div class="card-wrap">
+    <div class="id-card" id="preview">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div class="photo" id="photoBox"><span style="font-size:11px;color:#6a6f6c">Player Photo</span></div>
+        <div class="club-badge" id="badge">GF</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:6px">
+        <div class="meta">
+          <div class="name" id="pvName">John Doe</div>
+          <div class="small" id="pvClub">Greenfield FC — Defender</div>
+          <div class="small">ID: <span id="pvId">FTB-001234</span> • DOB: <span id="pvDob">15 Aug 2003</span></div>
+        </div>
+
+        <div style="margin-top:6px">
+          <div class="small">Address</div>
+          <div style="font-size:12px;color:var(--muted);"> <span id="pvAddress">12 Stadium Road, City's Name</span></div>
+        </div>
+
+        <div class="footer">
+          <div>
+            <div class="small authority">Issued by</div>
+            <div style="font-size:12px;font-weight:700" id="pvAuthority">Greenfield Football Association</div>
+          </div>
+
+          <div style="text-align:right">
+            <div class="small">Signature</div>
+            <div class="sig" id="pvSig"><span style="font-size:11px;color:#6a6f6c">Signature</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center">
+          <div class="small">Valid: <strong>2025</strong></div>
+          <div class="notice" id="pvNotice">This card is property of the Association. Report loss immediately.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Helpers to read file inputs and set img src
+  function readImageFile(input, cb){
+    if(!input.files || !input.files[0]) return cb(null);
+    const reader = new FileReader();
+    reader.onload = e => cb(e.target.result);
+    reader.readAsDataURL(input.files[0]);
+  }
+
+  function formatDate(iso){
+    if(!iso) return '';
+    const d = new Date(iso);
+    if(isNaN(d)) return iso;
+    return d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'});
+  }
+
+  function updatePreview(){
+    document.getElementById('pvName').textContent = document.getElementById('playerName').value || '—';
+    document.getElementById('pvId').textContent = document.getElementById('idNo').value || '—';
+    const club = document.getElementById('club').value || '';
+    const pos = document.getElementById('position').value || '';
+    document.getElementById('pvClub').textContent = club + (pos? ' — '+pos : '');
+    const dobRaw = document.getElementById('dob').value;
+    document.getElementById('pvDob').textContent = formatDate(dobRaw);
+    document.getElementById('pvAddress').textContent = document.getElementById('address').value || '—';
+    document.getElementById('pvAuthority').textContent = document.getElementById('authority').value || '—';
+    document.getElementById('pvNotice').textContent = document.getElementById('noticeText').value || '';
+
+    // set club badge initials
+    const badge = document.getElementById('badge');
+    const initials = (club || 'GF').split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase();
+    badge.textContent = initials || 'GF';
+
+    // read photo and signature if present
+    readImageFile(document.getElementById('photoFile'), (src)=>{
+      const photoBox = document.getElementById('photoBox');
+      photoBox.innerHTML = '';
+      if(src){
+        const img = document.createElement('img'); img.src = src; photoBox.appendChild(img);
+      } else {
+        photoBox.innerHTML = '<span style="font-size:11px;color:#6a6f6c">Player Photo</span>';
+      }
+    });
+
+    readImageFile(document.getElementById('sigFile'), (src)=>{
+      const sigBox = document.getElementById('pvSig');
+      sigBox.innerHTML = '';
+      if(src){ const img = document.createElement('img'); img.src = src; sigBox.appendChild(img); }
+      else sigBox.innerHTML = '<span style="font-size:11px;color:#6a6f6c">Signature</span>';
+    });
+  }
+
+  // wire buttons
+  document.getElementById('updateBtn').addEventListener('click', ()=>{ updatePreview(); });
+  document.getElementById('printBtn').addEventListener('click', ()=>{ window.print(); });
+
+  // live update on some inputs
+  ['playerName','idNo','club','position','dob','address','authority','noticeText'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', updatePreview);
+  });
+
+  // initial render
+  updatePreview();
+</script>
+
+</body>
+</html>
